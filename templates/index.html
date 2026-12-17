@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch — Movie Recommendation System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div>
+        <span class="badge">Python · Pandas · scikit-learn · Flask</span>
+        <h1>CineMatch</h1>
+        <p class="subtitle">
+          Content-based &amp; hybrid movie recommendations powered by TF-IDF vectorization,
+          cosine similarity, and Bayesian weighted ratings across {{ total_movies }} curated films.
+        </p>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="Recommendation mode">
+        <button class="tab-btn active" data-mode="title" role="tab" aria-selected="true">
+          Similar to a Movie
+        </button>
+        <button class="tab-btn" data-mode="query" role="tab" aria-selected="false">
+          Describe Mood / Plot
+        </button>
+        <button class="tab-btn" data-mode="browse" role="tab" aria-selected="false">
+          Browse Catalog
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="control-panel">
+      <form id="search-form" autocomplete="off">
+        <div class="search-row">
+          <div class="input-wrap">
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Enter a movie title (e.g. Inception, Parasite, Spirited Away)..."
+              aria-label="Search input"
+            />
+            <ul id="autocomplete-list" class="autocomplete-list hidden"></ul>
+          </div>
+          <button type="submit" class="primary-btn" id="submit-btn">Recommend</button>
+        </div>
+
+        <div class="quick-picks" id="quick-picks">
+          <span class="quick-label">Try:</span>
+          <button type="button" class="chip" data-title="Inception">Inception</button>
+          <button type="button" class="chip" data-title="Parasite">Parasite</button>
+          <button type="button" class="chip" data-title="Spirited Away">Spirited Away</button>
+          <button type="button" class="chip" data-title="The Dark Knight">The Dark Knight</button>
+          <button type="button" class="chip" data-title="Knives Out">Knives Out</button>
+        </div>
+
+        <div class="filters-grid">
+          <label class="filter-field">
+            <span>Genre Filter</span>
+            <select id="genre-select">
+              <option value="">All Genres</option>
+              {% for genre in genres %}
+              <option value="{{ genre }}">{{ genre }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Min Rating: <strong id="min-rating-val">0.0</strong></span>
+            <input id="min-rating" type="range" min="0" max="9" step="0.5" value="0" />
+          </label>
+
+          <label class="filter-field" id="hybrid-field">
+            <span>Popularity Blend: <strong id="hybrid-val">15%</strong></span>
+            <input id="hybrid-weight" type="range" min="0" max="0.5" step="0.05" value="0.15" />
+          </label>
+
+          <label class="filter-field" id="topn-field">
+            <span>Results</span>
+            <select id="top-n">
+              <option value="6" selected>6 movies</option>
+              <option value="9">9 movies</option>
+              <option value="12">12 movies</option>
+            </select>
+          </label>
+
+          <label class="filter-field hidden" id="sort-field">
+            <span>Sort By</span>
+            <select id="sort-by">
+              <option value="rating" selected>Weighted Rating</option>
+              <option value="year">Release Year</option>
+              <option value="popularity">Popularity (Votes)</option>
+              <option value="title">Title (A–Z)</option>
+            </select>
+          </label>
+        </div>
+      </form>
+    </section>
+
+    <section id="status-banner" class="status-banner hidden"></section>
+
+    <section id="source-section" class="source-section hidden"></section>
+
+    <section id="results-section">
+      <div class="section-header">
+        <h2 id="results-heading">Recommended Movies</h2>
+        <span id="results-count" class="muted"></span>
+      </div>
+      <div id="results-grid" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Built with Python, Pandas, scikit-learn (TF-IDF + Cosine Similarity), and Flask.
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
